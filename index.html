@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Number Calculator | AI Build for Results</title>
+<meta name="description" content="Work out the three numbers a board will sign: usage, operating result and financial result.">
+<style>
+  :root{--ink:#141414;--muted:#5c5c5c;--line:#e2ded6;--paper:#faf8f4;--accent:#0d3b66;--good:#1d6b3a;--bad:#8a2b1f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  header{background:var(--accent);color:#fff;padding:36px 20px}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px}
+  header h1{margin:0 0 8px;font-size:28px;letter-spacing:-.01em}
+  header p{margin:0;opacity:.9;max-width:60ch}
+  main{padding:32px 0 64px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  fieldset{border:1px solid var(--line);background:#fff;border-radius:10px;padding:16px 18px;margin:0 0 20px}
+  legend{font-weight:600;padding:0 6px}
+  label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+  input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .out{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:8px 0 24px}
+  .card{border:1px solid var(--line);border-left:5px solid var(--accent);background:#fff;border-radius:8px;padding:16px 18px}
+  .card h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .card .n{font-size:30px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .card .sub{font-size:13px;color:var(--muted);margin-top:4px}
+  .verdict{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px}
+  .verdict strong{display:block;font-size:18px;margin-bottom:6px}
+  .ok{color:var(--good)} .no{color:var(--bad)}
+  button{font:inherit;font-weight:600;padding:12px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.ghost{background:#fff;color:var(--accent)}
+  footer{border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--muted)}
+  textarea{width:100%;min-height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  @media print{header{background:#fff;color:#000;border-bottom:2px solid #000}button,textarea,footer .noprint{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>The three numbers a board will sign</h1>
+  <p>Usage tells you the tools are in play. Operating result tells you a workflow changed. Financial result is the only one a board can sign without taking your word for anything.</p>
+</div></header>
+<main class="wrap">
+  <form id="f" onsubmit="calc(event)">
+    <div class="grid">
+      <fieldset>
+        <legend>Usage</legend>
+        <label for="seats">Licences paid for</label>
+        <input id="seats" type="number" min="0" value="120">
+        <label for="active">People who used it this week</label>
+        <input id="active" type="number" min="0" value="44">
+      </fieldset>
+      <fieldset>
+        <legend>Operating result</legend>
+        <label for="casesBefore">Units of work per month, before</label>
+        <input id="casesBefore" type="number" min="0" value="2000">
+        <label for="casesAfter">Units of work per month, now</label>
+        <input id="casesAfter" type="number" min="0" value="2320">
+        <label for="costPerCase">Cost per unit, before (USD)</label>
+        <input id="costPerCase" type="number" min="0" step="0.01" value="18.50">
+      </fieldset>
+      <fieldset>
+        <legend>Financial result</legend>
+        <label for="licenceCost">Annual licence and tooling cost (USD)</label>
+        <input id="licenceCost" type="number" min="0" value="96000">
+        <label for="runCost">Annual cost to run the workflow now (USD)</label>
+        <input id="runCost" type="number" min="0" value="377200">
+      </fieldset>
+    </div>
+    <button type="submit">Work out the numbers</button>
+    <button type="button" class="ghost" onclick="window.print()">Print one page</button>
+  </form>
+
+  <div class="out" id="out" hidden>
+    <div class="card"><h3>Usage</h3><div class="n" id="usage">–</div><div class="sub" id="usageSub"></div></div>
+    <div class="card"><h3>Operating result</h3><div class="n" id="op">–</div><div class="sub" id="opSub"></div></div>
+    <div class="card"><h3>Financial result</h3><div class="n" id="fin">–</div><div class="sub" id="finSub"></div></div>
+  </div>
+
+  <div class="verdict" id="verdict" hidden>
+    <strong id="vTitle"></strong>
+    <div id="vBody"></div>
+  </div>
+
+  <div id="briefWrap" hidden>
+    <h2 style="font-size:18px;margin:0 0 8px">One paragraph you can paste into a board pack</h2>
+    <textarea id="brief" readonly></textarea>
+  </div>
+
+  <footer>
+    <p><strong>How to read this.</strong> Usage is a count, not a licence. Operating result is a change in the work itself. Financial result is what moved in the accounts. Each one lies alone: usage without an operating result is a licence renewing itself, an operating result without a financial result is a pilot with good manners.</p>
+    <p class="noprint">Built by AI Build for Results. Your inputs stay in this browser and are not sent anywhere.</p>
+  </footer>
+</main>
+<script>
+const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const num = new Intl.NumberFormat('en-US');
+function calc(e){
+  e.preventDefault();
+  const g=id=>Math.max(0, parseFloat(document.getElementById(id).value)||0);
+  const seats=g('seats'), active=g('active');
+  const cb=g('casesBefore'), ca=g('casesAfter'), cpu=g('costPerCase');
+  const lic=g('licenceCost'), run=g('runCost');
+
+  const adoption = seats>0 ? active/seats : 0;
+  const gain = cb>0 ? (ca-cb)/cb : 0;
+  const runBefore = cb*cpu*12;
+  const runNow = run;
+  const delta = runBefore - runNow;
+  const net = delta - lic;
+
+  document.getElementById('out').hidden=false;
+  document.getElementById('usage').textContent = seats? Math.round(adoption*100)+'%' : '–';
+  document.getElementById('usageSub').textContent = num.format(active)+' of '+num.format(seats)+' licences used weekly';
+  document.getElementById('op').textContent = (gain>=0?'+':'')+(gain*100).toFixed(1)+'%';
+  document.getElementById('opSub').textContent = num.format(ca-cb)+' more units a month, '+money.format(cpu)+' cost per unit';
+  document.getElementById('fin').textContent = (net>=0?'+':'')+money.format(Math.round(net));
+  document.getElementById('finSub').textContent = money.format(Math.round(delta))+' saved against '+money.format(lic)+' of tooling';
+
+  const v=document.getElementById('verdict'), t=document.getElementById('vTitle'), b=document.getElementById('vBody');
+  v.hidden=false;
+  let verdict, cls;
+  if(adoption<0.35){ verdict='Not enough people are using it to call this a result.'; cls='no'; }
+  else if(gain<=0){ verdict='Usage is real but the work did not change. You are paying for activity.'; cls='no'; }
+  else if(net<=0){ verdict='The work changed but the money did not. Fix the cost side before renewing.'; cls='no'; }
+  else { verdict='All three line up. This is a number a board can sign.'; cls='ok'; }
+  t.textContent=verdict; t.className=cls;
+  b.innerHTML = '<p style="margin:8px 0 0">Adoption '+Math.round(adoption*100)+' percent. Work volume '+(gain>=0?'up':'down')+' '+Math.abs(gain*100).toFixed(1)+' percent. Net effect after tooling: '+money.format(Math.round(net))+' a year. '+ (net>0 && adoption>=0.35 && gain>0 ? 'Name the owner of this number and the date it gets rechecked.' : 'Do not report this as a saving yet. Report it as a pilot with a cost.')+'</p>';
+
+  document.getElementById('briefWrap').hidden=false;
+  document.getElementById('brief').value =
+    'Across '+num.format(seats)+' licences, '+num.format(active)+' people used the tools weekly, an adoption rate of '+Math.round(adoption*100)+' percent. '
+    +'The workflow moved from '+num.format(cb)+' to '+num.format(ca)+' units a month, a change of '+(gain*100).toFixed(1)+' percent, at '+money.format(cpu)+' cost per unit. '
+    +'Against '+money.format(lic)+' of annual tooling cost, the net effect is '+money.format(Math.round(net))+' a year. '
+    +(net>0 ? 'This number is signed by the owner of the workflow and rechecked on a fixed date.' : 'This is not yet a saving. The next decision is whether to fix adoption, the workflow or the cost basis.');
+}
+calc(new Event('submit'));
+</script>
+</body>
+</html>
